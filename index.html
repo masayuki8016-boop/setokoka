@@ -2,10 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="指名くん">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>授業用ランダム指名くん</title>
     <style>
         :root {
@@ -19,13 +16,7 @@
             --border: #e2e8f0;
         }
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            -webkit-user-select: none;
-            user-select: none;
-        }
-
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg);
@@ -35,13 +26,6 @@
             flex-direction: column;
             height: 100vh;
             overflow: hidden;
-            position: fixed;
-            width: 100%;
-        }
-
-        input {
-            -webkit-user-select: text;
-            user-select: text;
         }
 
         header {
@@ -52,326 +36,108 @@
             justify-content: space-between;
             align-items: center;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            flex-shrink: 0;
         }
-
         header h1 { margin: 0; font-size: 1.2rem; }
 
-        main {
-            flex: 1;
-            display: flex;
-            padding: 16px;
-            gap: 16px;
-            overflow: hidden;
-        }
-
-        @media (max-width: 1024px) {
-            main {
-                flex-direction: column;
-                padding: 12px;
-                gap: 12px;
-            }
-        }
+        main { flex: 1; display: flex; padding: 16px; gap: 16px; overflow: hidden; }
+        @media (max-width: 768px) { main { flex-direction: column; } }
 
         .card {
             background: var(--white);
-            border-radius: 20px;
+            border-radius: 24px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            padding: 20px;
+            padding: 24px;
             display: flex;
             flex-direction: column;
         }
 
-        .view {
-            display: none;
-            width: 100%;
-            height: 100%;
-            flex-direction: column;
-        }
-
-        .view.active {
-            display: flex;
-        }
+        /* 画面切り替え */
+        .view { display: none; width: 100%; height: 100%; flex-direction: column; }
+        .view.active { display: flex; }
 
         /* 授業一覧 */
         .subject-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 16px;
             margin-top: 20px;
             overflow-y: auto;
-            padding-bottom: 20px;
         }
-
         .subject-card {
             background: white;
             border: 2px solid var(--border);
             border-radius: 20px;
-            padding: 16px;
+            padding: 20px;
             cursor: pointer;
             position: relative;
-            min-height: 140px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.15s, box-shadow 0.15s;
-            -webkit-user-select: none;
-            user-select: none;
         }
-
-        .subject-card:active {
-            transform: scale(0.96);
-            box-shadow: 0 8px 12px rgba(0,0,0,0.1);
-        }
-
-        .subject-card h3 {
-            margin: 0 0 8px 0;
-            color: var(--primary);
-            font-size: 1rem;
-        }
-
-        .subject-card p {
-            margin: 0 0 8px 0;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
+        .subject-card:active { transform: scale(0.98); }
+        .subject-card h3 { margin: 0 0 8px 0; color: var(--primary); }
         .delete-icon {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            background: #fee2e2;
-            color: #ef4444;
-            border-radius: 50%;
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            -webkit-user-select: none;
+            position: absolute; top: 10px; right: 10px;
+            background: #fee2e2; color: #ef4444;
+            border-radius: 50%; width: 24px; height: 24px;
+            display: flex; align-items: center; justify-content: center; font-size: 12px;
         }
 
         /* 指名エリア */
-        .picker-container {
-            flex: 1;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-
-        .number-display {
-            font-size: clamp(4rem, 15vw, 12rem);
-            font-weight: 900;
-            color: var(--primary);
-            margin: 20px 0;
+        .picker-container { flex: 1; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+        
+        /* 🔥 番号を巨大化 🔥 */
+        .number-display { 
+            /* 画面の高さと幅に合わせて可能な限り大きく */
+            font-size: min(40vw, 35vh); 
+            font-weight: 900; 
+            color: var(--primary); 
+            margin: auto 0; /* 上下に余白を取って中央配置 */
             line-height: 1;
+            letter-spacing: -2px;
         }
-
-        .list-area {
-            min-width: 300px;
-        }
-
-        @media (max-width: 1024px) {
-            .list-area {
-                width: 100%;
-                max-height: 280px;
-            }
-        }
+        
+        .list-area { width: 320px; }
+        @media (max-width: 768px) { .list-area { width: 100%; height: 250px; } }
 
         .student-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-            overflow-y: auto;
-            margin-top: 10px;
-            padding-bottom: 20px;
-            max-height: 300px;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+            overflow-y: auto; margin-top: 10px; padding-bottom: 20px;
         }
-
-        @media (max-width: 768px) {
-            .student-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-        }
-
         .student-chip {
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            padding: 10px 4px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 0.95rem;
-            background: white;
-            transition: all 0.2s;
-            -webkit-user-select: none;
+            border: 1px solid var(--border); border-radius: 10px;
+            padding: 8px 4px; text-align: center; font-weight: bold; font-size: 0.9rem;
         }
-
         .student-chip.called {
-            opacity: 0.2;
-            text-decoration: line-through;
-            border-color: transparent;
+            opacity: 0.15; text-decoration: line-through; border-color: transparent;
         }
 
         button {
-            border: none;
-            border-radius: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.15s;
-            -webkit-user-select: none;
-            padding: 0;
-            font-family: inherit;
-            -webkit-appearance: none;
-            appearance: none;
+            border: none; border-radius: 16px; font-weight: bold; cursor: pointer;
+            transition: all 0.2s;
         }
-
-        button:active {
-            transform: scale(0.95);
-        }
-
-        .btn-main {
-            background: var(--primary);
-            color: white;
-            padding: 12px 24px;
-            font-size: 0.95rem;
-        }
-
-        .btn-accent {
-            background: var(--accent);
-            color: white;
-            padding: 24px 32px;
-            font-size: clamp(1.2rem, 4vw, 2rem);
-            width: 100%;
-            max-width: 320px;
-            font-weight: 900;
-            letter-spacing: 0.5px;
-        }
-
-        .btn-ghost {
-            background: #f1f5f9;
-            color: #64748b;
-            padding: 10px 16px;
-            font-size: 0.85rem;
-        }
+        .btn-main { background: var(--primary); color: white; padding: 12px 24px; }
+        .btn-accent { background: var(--accent); color: white; padding: 20px; font-size: 1.8rem; width: 100%; max-width: 300px; margin-bottom: 20px; }
+        .btn-ghost { background: #f1f5f9; color: #64748b; padding: 8px 16px; font-size: 0.8rem; }
 
         input {
-            padding: 14px;
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            font-size: 1rem;
-            width: 100%;
-            outline: none;
-            font-family: inherit;
-            -webkit-appearance: none;
-            appearance: none;
+            padding: 12px; border: 2px solid var(--border); border-radius: 12px;
+            font-size: 1rem; width: 100%; outline: none;
         }
-
-        input:focus {
-            border-color: var(--primary);
-            background: var(--primary-light);
-        }
+        input:focus { border-color: var(--primary); }
 
         .progress-bar {
-            height: 8px;
-            background: #f1f5f9;
-            border-radius: 4px;
-            overflow: hidden;
-            margin-top: 8px;
+            height: 8px; background: #f1f5f9; border-radius: 4px; overflow: hidden; margin-top: 8px;
         }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.3s;
-        }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
 
         .overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(37, 99, 235, 0.98);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: white;
+            position: fixed; inset: 0; background: rgba(37, 99, 235, 0.98);
+            z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white;
         }
-
-        .stat-badge {
-            background: var(--primary-light);
-            color: var(--primary);
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 0.9rem;
-            display: inline-block;
-            margin-bottom: 16px;
-        }
-
-        .input-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 20px 0;
-        }
-
-        .input-group input {
-            flex: 0 0 90px;
-            text-align: center;
-        }
-
-        .input-group span {
-            font-size: 1.8rem;
-            color: var(--border);
-            flex-shrink: 0;
-        }
-
-        .config-center {
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-
-        @keyframes pulse {
+        
+        /* 抽選中のアニメーションを少し早く、大きく */
+        @keyframes pop {
             0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+            50% { transform: scale(1.15); color: var(--accent); }
             100% { transform: scale(1); }
-        }
-
-        .pulse {
-            animation: pulse 0.5s ease-out;
-        }
-
-        .new-subject-box {
-            background: white;
-            padding: 16px;
-            border-radius: 20px;
-            border: 2px dashed var(--border);
-            margin-bottom: 20px;
-        }
-
-        .new-subject-box p {
-            margin: 0 0 10px 0;
-            font-weight: bold;
-            font-size: 0.95rem;
-        }
-
-        .input-row {
-            display: flex;
-            gap: 10px;
-        }
-
-        .input-row input {
-            flex: 1;
-        }
-
-        .input-row button {
-            flex-shrink: 0;
-            width: auto;
         }
     </style>
 </head>
@@ -384,13 +150,13 @@
 
     <main>
         <!-- 1. 授業一覧画面 -->
-        <div id="view-list" class="view active">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <h2 style="margin: 0;">どの授業を始めますか？</h2>
+        <div id="view-list" class="view active" style="padding: 0 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>どの授業を始めますか？</h2>
             </div>
-            <div class="new-subject-box">
-                <p>新しい授業を追加</p>
-                <div class="input-row">
+            <div style="background: white; padding: 20px; border-radius: 20px; border: 2px dashed var(--border); margin-bottom: 20px;">
+                <p style="margin: 0 0 10px 0; font-weight: bold;">新しい授業を追加</p>
+                <div style="display: flex; gap: 10px;">
                     <input type="text" id="input-new-subject" placeholder="例：5-1 算数">
                     <button id="btn-add-subject" class="btn-main" style="white-space: nowrap;">追加</button>
                 </div>
@@ -399,37 +165,36 @@
         </div>
 
         <!-- 2. 設定画面（初回のみ） -->
-        <div id="view-config" class="view">
-            <div class="card config-center" style="justify-content: center; gap: 20px;">
-                <h2 id="config-subject-name" style="margin: 0;">授業の名前</h2>
-                <p style="color: var(--text-muted); margin: 0;">出席番号の範囲を設定してください</p>
-                <div class="input-group">
-                    <input type="number" id="input-start" value="1" style="">
-                    <span>〜</span>
-                    <input type="number" id="input-end" value="30">
-                </div>
-                <button id="btn-config-done" class="btn-accent">この範囲で開始</button>
+        <div id="view-config" class="view card" style="align-items: center; justify-content: center;">
+            <h2 id="config-subject-name">授業の名前</h2>
+            <p class="text-muted">出席番号の範囲を設定してください</p>
+            <div style="display: flex; align-items: center; gap: 10px; margin: 30px 0;">
+                <input type="number" id="input-start" value="1" style="width: 100px; text-align: center;">
+                <span style="font-size: 2rem; color: var(--border);">〜</span>
+                <input type="number" id="input-end" value="30" style="width: 100px; text-align: center;">
             </div>
+            <button id="btn-config-done" class="btn-accent">この範囲で開始</button>
         </div>
 
         <!-- 3. メイン指名画面 -->
-        <div id="view-play" class="view">
+        <div id="view-play" class="view" style="flex-direction: row; gap: 16px;">
             <div class="card picker-container">
-                <div class="stat-badge">
+                <div style="background: var(--primary-light); color: var(--primary); padding: 6px 16px; border-radius: 20px; font-weight: bold; margin-bottom: 10px;">
                     残り <span id="label-remain">0</span> 名
                 </div>
+                
+                <!-- 🔥 巨大な番号表示エリア 🔥 -->
                 <div id="display" class="number-display">？</div>
+                
                 <button id="btn-pick" class="btn-accent">指名する！</button>
-                <div style="margin-top: 20px;">
-                    <button id="btn-reset-subject" class="btn-ghost">この授業をリセット</button>
-                </div>
+                <button id="btn-reset-subject" class="btn-ghost" style="margin-bottom: 10px;">この授業をリセット</button>
             </div>
 
             <div class="card list-area">
                 <h3 style="margin: 0 0 10px 0;">📋 指名済み</h3>
                 <div id="student-grid" class="student-grid"></div>
                 <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border);">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
                         <span>進捗</span>
                         <span id="label-progress">0 / 0</span>
                     </div>
@@ -441,60 +206,33 @@
 
     <!-- 完了画面 -->
     <div id="view-complete" class="overlay" style="display: none;">
-        <div style="font-size: 5rem; margin-bottom: 20px;">🎉</div>
-        <h2 style="margin: 0 0 20px 0; font-size: 1.8rem;">全員指名しました！</h2>
-        <button id="btn-restart" class="btn-accent" style="background: white; color: var(--primary);">もう一度最初から</button>
-        <button id="btn-complete-back" class="btn-ghost" style="margin-top: 20px; background: none; color: white; border: 2px solid white;">授業一覧に戻る</button>
+        <div style="font-size: 6rem; margin-bottom: 20px;">🎉</div>
+        <h2>全員指名しました！</h2>
+        <button id="btn-restart" class="btn-accent" style="background: white; color: var(--primary); margin-top: 20px;">もう一度最初から</button>
+        <button id="btn-complete-back" class="btn-ghost" style="margin-top: 20px; background: none; color: white;">授業一覧に戻る</button>
     </div>
 
     <script>
-        // ====== メモリ内データ管理（iPad対応） ======
         let db = { subjects: [] };
+        let canSave = false;
+
+        try {
+            const savedData = localStorage.getItem('shimei_db');
+            if (savedData) db = JSON.parse(savedData);
+            canSave = true;
+        } catch (error) {
+            console.warn("保存機能がブロックされています");
+        }
+
         let activeId = null;
-        let saveAttempted = false;
 
-        // localStorage が使えるか試す
-        function checkLocalStorageAvailable() {
-            try {
-                const test = '__ls_test__';
-                localStorage.setItem(test, test);
-                localStorage.removeItem(test);
-                return true;
-            } catch (e) {
-                console.warn('iPad: localStorage使用不可。セッションメモリで動作します。');
-                return false;
+        const save = () => {
+            if (canSave) {
+                try { localStorage.setItem('shimei_db', JSON.stringify(db)); } 
+                catch (e) {}
             }
-        }
+        };
 
-        const isLocalStorageAvailable = checkLocalStorageAvailable();
-
-        // データ読み込み
-        function loadData() {
-            if (isLocalStorageAvailable) {
-                try {
-                    const saved = localStorage.getItem('shimei_db');
-                    if (saved) {
-                        db = JSON.parse(saved);
-                    }
-                } catch (e) {
-                    console.error('データ読み込みエラー:', e);
-                }
-            }
-        }
-
-        // データ保存
-        function save() {
-            if (isLocalStorageAvailable && !saveAttempted) {
-                try {
-                    localStorage.setItem('shimei_db', JSON.stringify(db));
-                } catch (e) {
-                    console.warn('保存エラー:', e);
-                    saveAttempted = true;
-                }
-            }
-        }
-
-        // ====== UI操作 ======
         const views = {
             list: document.getElementById('view-list'),
             config: document.getElementById('view-config'),
@@ -503,82 +241,53 @@
         };
 
         function showView(name) {
-            Object.keys(views).forEach(k => {
-                views[k].classList.remove('active');
-            });
-            views[name].classList.add('active');
-
-            const listBtn = document.getElementById('btn-to-list');
-            listBtn.style.display = (name === 'list') ? 'none' : 'block';
-
-            if (name === 'play') {
-                main.style.flexDirection = window.innerWidth <= 1024 ? 'column' : 'row';
+            Object.keys(views).forEach(k => views[k].style.display = 'none');
+            views[name].style.display = 'flex';
+            if (name === 'list') {
+                views.list.classList.add('active');
+                document.getElementById('btn-to-list').style.display = 'none';
+            } else {
+                document.getElementById('btn-to-list').style.display = 'block';
             }
         }
 
-        // ====== 授業一覧 ======
+        // --- 1. 授業一覧 ---
         function renderSubjects() {
             const grid = document.getElementById('subject-grid');
             grid.innerHTML = '';
-
-            if (db.subjects.length === 0) {
-                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px 20px;">授業を追加してください</div>';
-                return;
-            }
-
             db.subjects.forEach(sub => {
                 const div = document.createElement('div');
                 div.className = 'subject-card';
                 const progress = sub.students.length > 0 ? Math.round((sub.called.length / sub.students.length) * 100) : 0;
-
                 div.innerHTML = `
-                    <div>
-                        <h3>${sub.name}</h3>
-                        <p>${sub.students.length}名中 ${sub.called.length}名済み</p>
-                        <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
-                    </div>
                     <div class="delete-icon" onclick="deleteSubject(event, '${sub.id}')">×</div>
+                    <h3>${sub.name}</h3>
+                    <p class="text-muted" style="margin:0">${sub.students.length}名中 ${sub.called.length}名指名済み</p>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
                 `;
-
-                div.addEventListener('click', (e) => {
-                    if (e.target.closest('.delete-icon')) return;
-                    selectSubject(sub.id);
-                });
-
+                div.onclick = () => selectSubject(sub.id);
                 grid.appendChild(div);
             });
         }
 
-        document.getElementById('btn-add-subject').addEventListener('click', () => {
-            const input = document.getElementById('input-new-subject');
-            const name = input.value.trim();
-            if (!name) {
-                alert('授業名を入力してください');
-                return;
-            }
-
+        document.getElementById('btn-add-subject').onclick = () => {
+            const name = document.getElementById('input-new-subject').value.trim();
+            if (!name) return;
             const newId = Date.now().toString();
-            const newSub = {
-                id: newId,
-                name: name,
-                students: [],
-                called: [],
-                lastPicked: null,
-                start: 1,
-                end: 30
-            };
-
-            db.subjects.push(newSub);
+            db.subjects.push({
+                id: newId, name: name, students: [], called: [], lastPicked: null, start: 1, end: 30
+            });
             save();
-            input.value = '';
-            input.blur();
+            const inputEl = document.getElementById('input-new-subject');
+            inputEl.value = '';
+            inputEl.blur();
             renderSubjects();
             selectSubject(newId);
-        });
+        };
 
         window.deleteSubject = (e, id) => {
             e.stopPropagation();
-            if (!confirm('この授業データを削除しますか？')) return;
+            if (!confirm("この授業データを削除しますか？")) return;
             db.subjects = db.subjects.filter(s => s.id !== id);
             save();
             renderSubjects();
@@ -595,31 +304,24 @@
             }
         }
 
-        // ====== 設定画面 ======
-        document.getElementById('btn-config-done').addEventListener('click', () => {
+        // --- 2. 設定 ---
+        document.getElementById('btn-config-done').onclick = () => {
             const start = parseInt(document.getElementById('input-start').value);
             const end = parseInt(document.getElementById('input-end').value);
-
-            if (start > end || start < 0 || end < 0) {
-                alert('正しい範囲を入力してください');
-                return;
-            }
-
             const sub = db.subjects.find(s => s.id === activeId);
             sub.start = start;
             sub.end = end;
-            sub.students = Array.from({ length: end - start + 1 }, (_, i) => i + start);
+            sub.students = Array.from({length: end - start + 1}, (_, i) => i + start);
             sub.called = [];
-            sub.lastPicked = null;
             save();
             initPlayView();
-        });
+        };
 
-        // ====== メイン指名画面 ======
+        // --- 3. メイン画面 ---
         function initPlayView() {
             const sub = db.subjects.find(s => s.id === activeId);
             document.getElementById('header-title').innerText = sub.name;
-            document.getElementById('display').innerText = sub.lastPicked || '？';
+            document.getElementById('display').innerText = sub.lastPicked || "？";
             renderStudents();
             updateUI();
             showView('play');
@@ -629,7 +331,6 @@
             const sub = db.subjects.find(s => s.id === activeId);
             const grid = document.getElementById('student-grid');
             grid.innerHTML = '';
-
             sub.students.forEach(num => {
                 const div = document.createElement('div');
                 const isCalled = sub.called.includes(num);
@@ -646,98 +347,77 @@
             document.getElementById('label-progress').innerText = `${sub.called.length} / ${sub.students.length}`;
             const percent = (sub.called.length / sub.students.length) * 100;
             document.getElementById('progress-fill').style.width = percent + '%';
-
+            
             const btn = document.getElementById('btn-pick');
             if (remain === 0) {
-                btn.innerText = '全員完了';
-                btn.style.background = '#cbd5e1';
-                btn.disabled = true;
+                btn.innerText = "全員完了";
+                btn.style.background = "#cbd5e1";
             } else {
-                btn.innerText = '指名する！';
-                btn.style.background = 'var(--accent)';
-                btn.disabled = false;
+                btn.innerText = "指名する！";
+                btn.style.background = "var(--accent)";
             }
         }
 
-        document.getElementById('btn-pick').addEventListener('click', () => {
+        document.getElementById('btn-pick').onclick = () => {
             const sub = db.subjects.find(s => s.id === activeId);
             const remaining = sub.students.filter(n => !sub.called.includes(n));
-
             if (remaining.length === 0) return;
-
-            const btn = document.getElementById('btn-pick');
-            btn.disabled = true;
 
             let ticks = 0;
             const display = document.getElementById('display');
             const timer = setInterval(() => {
                 display.innerText = sub.students[Math.floor(Math.random() * sub.students.length)];
                 ticks++;
-
-                if (ticks > 10) {
+                if (ticks > 12) {
                     clearInterval(timer);
                     const picked = remaining[Math.floor(Math.random() * remaining.length)];
                     sub.called.push(picked);
                     sub.lastPicked = picked;
                     save();
-
+                    
                     display.innerText = picked;
-                    display.classList.remove('pulse');
-                    void display.offsetWidth; // reflow
-                    display.classList.add('pulse');
-
+                    // アニメーションを再起動させるハック
+                    display.style.animation = 'none';
+                    display.offsetHeight; /* trigger reflow */
+                    display.style.animation = 'pop 0.5s ease-out forwards';
+                    
                     renderStudents();
                     updateUI();
 
-                    btn.disabled = false;
-
                     if (sub.called.length === sub.students.length) {
-                        setTimeout(() => {
-                            views.complete.style.display = 'flex';
-                        }, 800);
+                        setTimeout(() => views.complete.style.display = 'flex', 800);
                     }
                 }
-            }, 50);
-        });
+            }, 60);
+        };
 
-        // ====== ボタンイベント ======
-        document.getElementById('btn-to-list').addEventListener('click', () => {
-            document.getElementById('header-title').innerText = '🎓 指名くん';
+        // 各種ボタン
+        document.getElementById('btn-to-list').onclick = () => {
+            document.getElementById('header-title').innerText = "🎓 指名くん";
             renderSubjects();
             showView('list');
-        });
+        };
 
-        document.getElementById('btn-reset-subject').addEventListener('click', () => {
-            if (!confirm('この授業の指名記録をリセットしますか？')) return;
+        document.getElementById('btn-reset-subject').onclick = () => {
+            if (!confirm("この授業の指名記録をリセットしますか？")) return;
             const sub = db.subjects.find(s => s.id === activeId);
             sub.called = [];
             sub.lastPicked = null;
             save();
             initPlayView();
-        });
+        };
 
-        document.getElementById('btn-restart').addEventListener('click', () => {
+        document.getElementById('btn-restart').onclick = () => {
             views.complete.style.display = 'none';
             document.getElementById('btn-reset-subject').click();
-        });
+        };
 
-        document.getElementById('btn-complete-back').addEventListener('click', () => {
+        document.getElementById('btn-complete-back').onclick = () => {
             views.complete.style.display = 'none';
             document.getElementById('btn-to-list').click();
-        });
+        };
 
-        // ====== 初期化 ======
-        loadData();
         renderSubjects();
-
-        // ウィンドウサイズ変更時の対応
-        window.addEventListener('orientationchange', () => {
-            setTimeout(() => {
-                if (views.play.classList.contains('active')) {
-                    main.style.flexDirection = window.innerWidth <= 1024 ? 'column' : 'row';
-                }
-            }, 100);
-        });
     </script>
 </body>
 </html>
